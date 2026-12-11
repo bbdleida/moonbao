@@ -1,0 +1,13 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "bbdleida/moonbao/internal/format"
+
+// Values
+pub fn read_length(BytesView) -> UInt64?
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

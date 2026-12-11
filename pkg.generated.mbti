@@ -1,0 +1,33 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "bbdleida/moonbao"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) enum BaoError {
+  InvalidRootHash
+  RangeOverflow
+}
+
+pub struct ByteRange {
+  offset : UInt64
+  count : UInt64
+}
+pub fn ByteRange::new(UInt64, UInt64) -> Result[Self, BaoError]
+
+pub struct RootHash {
+  // private fields
+}
+pub fn RootHash::bytes(Self) -> Bytes
+pub fn RootHash::from_hex(String) -> Result[Self, BaoError]
+
+// Type aliases
+
+// Traits
