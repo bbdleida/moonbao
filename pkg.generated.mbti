@@ -6,6 +6,7 @@ import {
 }
 
 // Values
+pub fn decode_slice(RootHash, ByteRange, BytesView) -> Result[VerifiedSlice, BaoError]
 
 // Errors
 
@@ -14,6 +15,9 @@ import {
 pub(all) enum BaoError {
   InvalidRootHash
   RangeOverflow
+  Truncated
+  HashMismatch
+  UnsupportedTree
 }
 
 pub struct ByteRange {
@@ -27,6 +31,12 @@ pub struct RootHash {
 }
 pub fn RootHash::bytes(Self) -> Bytes
 pub fn RootHash::from_hex(String) -> Result[Self, BaoError]
+
+pub struct VerifiedSlice {
+  offset : UInt64
+  data : Bytes
+  verified_file_length : UInt64?
+}
 
 // Type aliases
 

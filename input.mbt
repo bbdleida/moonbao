@@ -17,6 +17,9 @@ pub struct ByteRange {
 pub(all) enum BaoError {
   InvalidRootHash
   RangeOverflow
+  Truncated
+  HashMismatch
+  UnsupportedTree
 }
 
 ///|
