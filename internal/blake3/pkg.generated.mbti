@@ -1,0 +1,15 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "bbdleida/moonbao/internal/blake3"
+
+// Values
+pub fn chunk_hash(BytesView, UInt64, root~ : Bool) -> Bytes
+
+pub fn parent_hash(BytesView, root~ : Bool) -> Bytes
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits
