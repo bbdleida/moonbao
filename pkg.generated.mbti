@@ -6,7 +6,7 @@ import {
 }
 
 // Values
-pub fn decode_slice(RootHash, ByteRange, BytesView) -> Result[VerifiedSlice, BaoError]
+pub fn decode_slice(RootHash, ByteRange, BytesView, limits? : DecodeLimits) -> Result[VerifiedSlice, BaoError]
 
 // Errors
 
@@ -17,6 +17,9 @@ pub(all) enum BaoError {
   RangeOverflow
   Truncated
   HashMismatch
+  InputLimitExceeded
+  OutputLimitExceeded
+  TrailingData
 }
 
 pub struct ByteRange {
@@ -24,6 +27,13 @@ pub struct ByteRange {
   count : UInt64
 }
 pub fn ByteRange::new(UInt64, UInt64) -> Result[Self, BaoError]
+
+pub struct DecodeLimits {
+  max_input_bytes : UInt64
+  max_output_bytes : UInt64
+}
+pub fn DecodeLimits::default() -> Self
+pub fn DecodeLimits::new(max_input_bytes~ : UInt64, max_output_bytes~ : UInt64) -> Self
 
 pub struct RootHash {
   // private fields

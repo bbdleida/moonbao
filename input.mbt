@@ -19,6 +19,9 @@ pub(all) enum BaoError {
   RangeOverflow
   Truncated
   HashMismatch
+  InputLimitExceeded
+  OutputLimitExceeded
+  TrailingData
 }
 
 ///|
