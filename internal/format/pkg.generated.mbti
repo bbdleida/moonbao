@@ -2,6 +2,12 @@
 package "bbdleida/moonbao/internal/format"
 
 // Values
+pub const CHUNK_SIZE : UInt64 = 1024
+
+pub fn chunk_count(UInt64) -> UInt64
+
+pub fn left_count(UInt64) -> UInt64
+
 pub fn read_length(BytesView) -> UInt64?
 
 // Errors

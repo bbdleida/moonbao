@@ -19,7 +19,6 @@ pub(all) enum BaoError {
   RangeOverflow
   Truncated
   HashMismatch
-  UnsupportedTree
 }
 
 ///|
