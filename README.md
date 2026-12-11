@@ -23,3 +23,15 @@ A requested range that reaches the authenticated end of the file returns just th
 Use `moon check --deny-warn`, `moon test --deny-warn`, `moon fmt --check` and `moon info` to verify the module. The default backend is Wasm and the CLI targets native.
 
 Verified-slice traversal and scalar BLAKE3 node hashing follow the [Bao format specification](https://github.com/oconnor663/bao/blob/3466bb34287f10f746d29d899d92429b81cf4302/docs/spec.md) and the [BLAKE3 specification](https://github.com/BLAKE3-team/BLAKE3-specs/blob/master/blake3.pdf). Tests use official BLAKE3 vectors and fixtures from Jack O’Connor’s [Bao CLI 0.13.1](https://crates.io/crates/bao_bin/0.13.1). The upstream Bao implementation is offered under CC0-1.0 or Apache-2.0. This project uses Apache-2.0.
+
+## Reference CLI differential test
+
+Build the native executable and run the harness with Node.js. Install the reference CLI with Cargo, or set `BAO` to the full path of an existing Bao 0.13.1 executable.
+
+```sh
+cargo install bao_bin --version 0.13.1 --locked
+moon build --target native
+node tests/oracle/compare.mjs
+```
+
+The harness generates its own inputs and checks each result against both Bao and the original file. It also checks rejection of damaged proofs and verifies that those failures preserve output files. See [fixture provenance](tests/fixtures/README.md) for the checked-in vectors.
