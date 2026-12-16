@@ -6,6 +6,7 @@ fn command() -> @argparse.Command {
     subcommand_required=true,
     subcommands=[
       combined_command(),
+      encode_command("encode-combined"),
       @argparse.Command("decode-slice", options=[
         @argparse.OptionArg("root", long="root", required=true),
         @argparse.OptionArg("offset", long="offset", required=true),

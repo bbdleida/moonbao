@@ -25,6 +25,9 @@ fn memory_reader(input : Bytes) -> (Int32) -> Result[Bytes, @bao.BaoError] {
 
 ///|
 async fn dispatch(matches : @argparse.Matches) -> Unit {
+  if matches.subcommand is Some(("encode-combined", cmd)) {
+    return encode_file(cmd, @bao.encode_combined)
+  }
   guard matches.subcommand is Some(("verify-combined", cmd)) else {
     return decode_file(config(matches))
   }

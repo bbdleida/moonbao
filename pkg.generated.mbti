@@ -8,6 +8,8 @@ import {
 // Values
 pub fn decode_slice(RootHash, ByteRange, BytesView, limits? : DecodeLimits) -> Result[VerifiedSlice, BaoError]
 
+pub fn encode_combined(BytesView) -> (RootHash, Bytes)
+
 pub fn verify_combined(RootHash, (Int32) -> Result[Bytes, BaoError], (BytesView) -> Result[Unit, BaoError], limits? : DecodeLimits) -> Result[UInt64, BaoError]
 
 pub fn verify_slice_stream(RootHash, ByteRange, (Int32) -> Result[Bytes, BaoError], (BytesView) -> Result[Unit, BaoError], limits? : DecodeLimits) -> Result[UInt64?, BaoError]
