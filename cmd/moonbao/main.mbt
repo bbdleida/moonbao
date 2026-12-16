@@ -5,6 +5,7 @@ fn command() -> @argparse.Command {
     about="Verify a Bao slice against a trusted BLAKE3 root hash.",
     subcommand_required=true,
     subcommands=[
+      combined_command(),
       @argparse.Command("decode-slice", options=[
         @argparse.OptionArg("root", long="root", required=true),
         @argparse.OptionArg("offset", long="offset", required=true),
@@ -118,7 +119,7 @@ async fn main {
       @env.exit(2)
     }
     Parsed(matches) =>
-      decode_file(config(matches)) catch {
+      dispatch(matches) catch {
         Usage(message) => {
           @stdio.stderr.text.write_string("moonbao: \{message}\n")
           @env.exit(2)
