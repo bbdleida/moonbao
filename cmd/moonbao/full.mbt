@@ -38,6 +38,9 @@ fn memory_reader(input : Bytes) -> (Int32) -> Result[Bytes, @bao.BaoError] {
 
 ///|
 async fn dispatch(matches : @argparse.Matches) -> Unit {
+  if matches.subcommand is Some(("slice", cmd)) {
+    return slice_file(cmd)
+  }
   if matches.subcommand is Some(("encode-combined", cmd)) {
     return encode_file(cmd, @bao.encode_combined)
   }

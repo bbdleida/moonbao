@@ -5,6 +5,7 @@ fn command() -> @argparse.Command {
     about="Verify a Bao slice against a trusted BLAKE3 root hash.",
     subcommand_required=true,
     subcommands=[
+      slice_command(),
       verify_command(outboard=false),
       verify_command(outboard=true),
       encode_command("encode-combined"),

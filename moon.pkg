@@ -4,3 +4,11 @@ import {
   "moonbitlang/core/buffer",
   "moonbitlang/core/cmp",
 }
+
+import {
+  "moonbitlang/core/async",
+} for "test"
+
+options(
+  "allow-experimental-packages": true,
+)
