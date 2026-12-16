@@ -58,7 +58,10 @@ async fn dispatch(matches : @argparse.Matches) -> Unit {
     Ok(value) => value
     Err(error) => raise Decode(error)
   }
-  let limits = @bao.DecodeLimits::default()
+  let limits = @bao.DecodeLimits::new(
+    max_input_bytes=134217728UL,
+    max_output_bytes=67108864UL,
+  )
   let encoded = read_slice(input, limits.max_input_bytes)
   let buffer = @buffer.Buffer()
   let emit = part => {
