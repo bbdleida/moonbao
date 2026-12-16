@@ -8,6 +8,7 @@ fn command() -> @argparse.Command {
       verify_command(outboard=false),
       verify_command(outboard=true),
       encode_command("encode-combined"),
+      encode_command("encode-outboard"),
       @argparse.Command("decode-slice", options=[
         @argparse.OptionArg("root", long="root", required=true),
         @argparse.OptionArg("offset", long="offset", required=true),

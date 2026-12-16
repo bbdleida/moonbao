@@ -41,6 +41,9 @@ async fn dispatch(matches : @argparse.Matches) -> Unit {
   if matches.subcommand is Some(("encode-combined", cmd)) {
     return encode_file(cmd, @bao.encode_combined)
   }
+  if matches.subcommand is Some(("encode-outboard", cmd)) {
+    return encode_file(cmd, @bao.encode_outboard)
+  }
   guard matches.subcommand is Some(("verify-combined" | "verify-outboard", cmd)) else {
     return decode_file(config(matches))
   }

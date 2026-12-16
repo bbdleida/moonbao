@@ -59,3 +59,17 @@ pub fn encode_combined(data : BytesView) -> (RootHash, Bytes) {
   write_combined(output, data, 0UL, chunks, parents.iter())
   ({ digest, }, output.to_bytes())
 }
+
+///|
+/// Encodes Bao's proof sidecar, leaving content in its original file.
+pub fn encode_outboard(data : BytesView) -> (RootHash, Bytes) {
+  let chunks = @format.chunk_count(data.length().to_uint64())
+  let parents : Array[Bytes] = []
+  let digest = collect_parents(data, 0UL, chunks, parents, root=true)
+  let output = @buffer.Buffer()
+  output.write_uint64_le(data.length().to_uint64())
+  for pair in parents {
+    output.write_bytesview(pair[:])
+  }
+  ({ digest, }, output.to_bytes())
+}
