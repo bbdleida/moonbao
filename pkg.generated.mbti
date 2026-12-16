@@ -8,6 +8,18 @@ import {
 // Values
 pub fn decode_slice(RootHash, ByteRange, BytesView, limits? : DecodeLimits) -> Result[VerifiedSlice, BaoError]
 
+pub fn encode_combined(BytesView) -> (RootHash, Bytes)
+
+pub fn encode_outboard(BytesView) -> (RootHash, Bytes)
+
+pub async fn extract_slice(ByteRange, async (UInt64, Int32) -> Result[Bytes, BaoError], content_at? : async (UInt64, Int32) -> Result[Bytes, BaoError], max_slice_bytes? : UInt64) -> Result[ExtractedSlice, BaoError]
+
+pub fn verify_combined(RootHash, (Int32) -> Result[Bytes, BaoError], (BytesView) -> Result[Unit, BaoError], limits? : DecodeLimits) -> Result[UInt64, BaoError]
+
+pub fn verify_outboard(RootHash, (Int32) -> Result[Bytes, BaoError], (Int32) -> Result[Bytes, BaoError], (BytesView) -> Result[Unit, BaoError], limits? : DecodeLimits) -> Result[UInt64, BaoError]
+
+pub fn verify_slice_stream(RootHash, ByteRange, (Int32) -> Result[Bytes, BaoError], (BytesView) -> Result[Unit, BaoError], limits? : DecodeLimits) -> Result[UInt64?, BaoError]
+
 // Errors
 
 // Types and methods
@@ -34,6 +46,13 @@ pub struct DecodeLimits {
 }
 pub fn DecodeLimits::default() -> Self
 pub fn DecodeLimits::new(max_input_bytes~ : UInt64, max_output_bytes~ : UInt64) -> Self
+
+pub struct ExtractedSlice {
+  proof : Bytes
+  bytes_read : UInt64
+  read_count : UInt64
+  largest_read : Int32
+}
 
 pub struct RootHash {
   // private fields

@@ -51,3 +51,6 @@ jobs:
 
       - name: Differential oracle check
         run: node tests/oracle/compare.mjs
+
+      - name: Range read budget
+        run: node tests/oracle/benchmark.mjs --quick
