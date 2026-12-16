@@ -1,10 +1,23 @@
 ///|
-fn combined_command() -> @argparse.Command {
-  @argparse.Command("verify-combined", options=[
+fn verify_command(outboard~ : Bool) -> @argparse.Command {
+  let options = [
     @argparse.OptionArg("root", long="root", required=true),
     @argparse.OptionArg("input", long="input", required=true),
     @argparse.OptionArg("output", long="output", required=true),
-  ])
+  ]
+  if outboard {
+    options.push(
+      @argparse.OptionArg("outboard", long="outboard", required=true),
+    )
+  }
+  @argparse.Command(
+    if outboard {
+      "verify-outboard"
+    } else {
+      "verify-combined"
+    },
+    options=options[:],
+  )
 }
 
 ///|
@@ -28,7 +41,7 @@ async fn dispatch(matches : @argparse.Matches) -> Unit {
   if matches.subcommand is Some(("encode-combined", cmd)) {
     return encode_file(cmd, @bao.encode_combined)
   }
-  guard matches.subcommand is Some(("verify-combined", cmd)) else {
+  guard matches.subcommand is Some(("verify-combined" | "verify-outboard", cmd)) else {
     return decode_file(config(matches))
   }
   guard cmd.values
@@ -42,16 +55,23 @@ async fn dispatch(matches : @argparse.Matches) -> Unit {
   let limits = @bao.DecodeLimits::default()
   let encoded = read_slice(input, limits.max_input_bytes)
   let buffer = @buffer.Buffer()
-  let length = match
-    @bao.verify_combined(
+  let emit = part => {
+    buffer.write_bytesview(part)
+    Ok(())
+  }
+  let result = if cmd.values is { "outboard": [proof_path], .. } {
+    let proof = read_slice(proof_path, limits.max_input_bytes)
+    @bao.verify_outboard(
       root,
+      memory_reader(proof),
       memory_reader(encoded),
-      part => {
-        buffer.write_bytesview(part)
-        Ok(())
-      },
+      emit,
       limits~,
-    ) {
+    )
+  } else {
+    @bao.verify_combined(root, memory_reader(encoded), emit, limits~)
+  }
+  let length = match result {
     Ok(length) => length
     Err(error) => raise Decode(error)
   }
