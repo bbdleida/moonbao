@@ -109,6 +109,50 @@ try {
   assert.equal(readFileSync(moonOutput, 'utf8'), 'previous output');
   console.log(`Bao 0.13.1: ${matched} matching ranges; ${rejected.length} invalid proofs rejected by both CLIs.`);
   console.log('Rejected proofs created no output and preserved an existing output file.');
+  let fullMatches = 0;
+  let sliceMatches = 0;
+  for (const size of [0, 1, 1024, 1025, 2049, 4097]) {
+    const original = Buffer.from(Uint8Array.from({ length: size }, (_, i) => (i * 37) % 251));
+    writeFileSync(source, original);
+    const hash = run(bao, ['hash', source]);
+    for (const format of ['combined', 'outboard']) {
+      const upstream = join(temporary, `reference-${format}.bao`);
+      const generated = join(temporary, `moonbao-${format}.bao`);
+      const outboard = format === 'outboard';
+      run(bao, ['encode', source, ...(outboard ? ['--outboard'] : []), upstream]);
+      assert.equal(run(cli, [`encode-${format}`, '--input', source, '--output', generated]), hash);
+      assert.deepEqual(readFileSync(generated), readFileSync(upstream));
+      run(bao, ['decode', hash, ...(outboard ? [source, '--outboard', generated] : [generated]), oracleOutput]);
+      assert.deepEqual(readFileSync(oracleOutput), original);
+      run(cli, [`verify-${format}`, '--root', hash, '--input', outboard ? source : upstream,
+        ...(outboard ? ['--outboard', upstream] : []), '--output', moonOutput]);
+      assert.deepEqual(readFileSync(moonOutput), original);
+      fullMatches++;
+
+      for (const [offset, count] of [[0, 0], [1023, 5], [Math.max(0, size - 1), 4], [size + 1, 1]]) {
+        const oracleProof = join(temporary, 'oracle.slice');
+        run(bao, ['slice', offset, count, ...(outboard ? [source, '--outboard', upstream] : [upstream]), oracleProof]);
+        run(cli, ['slice', '--offset', offset, '--count', count,
+          '--input', outboard ? source : generated, ...(outboard ? ['--outboard', generated] : []),
+          '--output', proof]);
+        assert.deepEqual(readFileSync(proof), readFileSync(oracleProof));
+        run(bao, ['decode-slice', hash, offset, count, proof, oracleOutput]);
+        assert.deepEqual(readFileSync(oracleOutput), original.subarray(offset, offset + count));
+        run(cli, moonbaoArgs(hash, offset, count, oracleProof, moonOutput));
+        assert.deepEqual(readFileSync(moonOutput), readFileSync(oracleOutput));
+        sliceMatches++;
+      }
+
+      const corrupt = Buffer.from(readFileSync(upstream));
+      corrupt[corrupt.length - 1] ^= 1;
+      writeFileSync(upstream, corrupt);
+      writeFileSync(moonOutput, 'keep');
+      run(cli, [`verify-${format}`, '--root', hash, '--input', outboard ? source : upstream,
+        ...(outboard ? ['--outboard', upstream] : []), '--output', moonOutput], true);
+      assert.equal(readFileSync(moonOutput, 'utf8'), 'keep');
+    }
+  }
+  console.log(`Bidirectional Bao: ${fullMatches} whole encodings and ${sliceMatches} extracted slices matched.`);
 } finally {
   rmSync(temporary, { recursive: true, force: true });
 }
