@@ -1,7 +1,7 @@
 ///|
 /// A 32-byte BLAKE3 root hash. The caller supplies its trusted value.
-pub struct RootHash {
-  priv digest : Bytes
+struct RootHash {
+  digest : Bytes
 }
 
 ///|

@@ -54,9 +54,7 @@ pub struct ExtractedSlice {
   largest_read : Int32
 }
 
-pub struct RootHash {
-  // private fields
-}
+type RootHash
 pub fn RootHash::bytes(Self) -> Bytes
 pub fn RootHash::from_hex(String) -> Result[Self, BaoError]
 
