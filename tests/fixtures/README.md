@@ -11,3 +11,23 @@ bao slice 8 8 message.bao examples/message.slice
 ```
 
 The root hash is `180154ee0644dede1b4f11d1a4e373fb5525b950699a709f1a25918723ef65fc`. The correct decoded range is `verifies`.
+
+## Wire-format regression vectors
+
+Each case in `wire_vectors_test.mbt` fixes three BLAKE3 digests produced by
+Bao 0.13.1. For a case of length N, write exactly N bytes with byte i equal
+to `(37 * i + 139) % 256` (zero-based) into `data`. Run the following commands
+in a scratch directory. The three hashes are the arguments after N, in order.
+
+```sh
+bao encode data combined
+bao encode data --outboard outboard
+bao hash data
+bao hash combined
+bao hash outboard
+```
+
+The MoonBit encoder gets a view starting three bytes into a larger array.
+The prefixes and suffixes are excluded from the reference files. Cases cover
+word and block endings, chunk splits, and balanced and ragged subtrees.
+The live CLI comparisons in CI also compare raw encodings byte for byte.
