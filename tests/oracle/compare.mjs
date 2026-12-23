@@ -153,6 +153,45 @@ try {
     }
   }
   console.log(`Bidirectional Bao: ${fullMatches} whole encodings and ${sliceMatches} extracted slices matched.`);
+  // Usage errors (2) and format/IO errors (1) must never truncate output.
+  const sentinel = Buffer.from([0, 0xff, 0x42]);
+  const input = ['--input', source];
+  const trusted = ['--root', root];
+  const range = ['--offset', '0', '--count', '1'];
+  const tooBig = '18446744073709551616';
+  const max = '18446744073709551615';
+  const cases = [
+    [2, 'slice', ...input, '--offset', '0'],
+    [2, 'slice', ...input, '--offset', tooBig, '--count', '1'],
+    [2, 'slice', ...input, '--offset', '0', '--count', '1.5'],
+    [1, 'slice', ...input, '--offset', max, '--count', '1'],
+    [2, 'slice', ...input, ...range, '--outboard', temporary],
+    [2, 'slice', '--input', temporary, ...range],
+    [1, 'slice', '--input', proof, ...range],
+    [1, 'decode-slice', ...input, ...range, '--root', 'xyz'],
+    [1, 'decode-slice', ...trusted, ...input, '--offset', max, '--count', '1'],
+    [2, 'decode-slice', ...trusted, ...input, '--offset', 'abc', '--count', '1'],
+    [2, 'decode-slice', ...trusted, ...input, '--offset', '0', '--count', tooBig],
+    [2, 'verify-outboard', ...trusted, ...input],
+    [1, 'verify-outboard', ...trusted, ...input, '--outboard', proof],
+    [1, 'verify-combined', ...trusted, '--input', join(temporary, 'missing')],
+    [1, 'verify-combined', ...input, '--root', '0'.repeat(63) + 'z'],
+    [2, 'encode-combined', '--input', temporary],
+    [2, 'encode-outboard', '--input', temporary],
+  ];
+  writeFileSync(proof, Buffer.alloc(7));
+  for (const [code, ...args] of cases) {
+    writeFileSync(moonOutput, sentinel);
+    const result = spawnSync(cli, [...args, '--output', moonOutput], {
+      timeout: 30_000, windowsHide: true, encoding: 'utf8',
+    });
+    if (result.error) throw result.error;
+    const context = args.join(' ') + '\n' + result.stderr;
+    assert.equal(result.status, code, context);
+    assert.ok(result.stderr.trim(), context);
+    assert.deepEqual(readFileSync(moonOutput), sentinel, context);
+  }
+  console.log(`CLI: ${cases.length} failure paths preserved output and returned the expected exit code.`);
 } finally {
   rmSync(temporary, { recursive: true, force: true });
 }
