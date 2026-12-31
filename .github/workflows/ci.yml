@@ -46,6 +46,9 @@ jobs:
           moon build --target wasm
           moon build --target native
 
+      - name: Resume a download with a verified slice
+        run: node examples/resume.mjs
+
       - name: Install Bao reference CLI
         run: cargo install bao_bin --version 0.13.1 --locked
 
