@@ -2,9 +2,53 @@
 
 MoonBit library and native CLI for BLAKE3 Bao. Generate and verify combined encodings and outboard proofs, extract a range by seeking to its proof records, and stream authenticated data to a caller-provided sink.
 
-## Build and run
+## Installation
 
-Use the MoonBit toolchain. On Windows, native builds require an MSVC-compatible compiler and Windows SDK. Build the CLI with `moon build --target native`. The library also supports Wasm.
+Install the [MoonBit toolchain](https://www.moonbitlang.com/download/) and
+run `moon version --all` to check the compiler version. CI tests moonbao
+with `moonc` 1.0.0-rc3.
+
+### Add the library to a MoonBit project
+
+From your module directory, install [moonbao from Mooncakes](https://mooncakes.io/docs/bbdleida/moonbao).
+
+```sh
+moon add bbdleida/moonbao
+```
+
+Add `"bbdleida/moonbao",` to the `import` block in the consuming package's
+`moon.pkg` and use `@moonbao` in your code. If only tests use the library,
+add this test import to `moon.pkg` instead.
+
+```moonbit
+import {
+  "bbdleida/moonbao",
+} for "test"
+```
+
+To check the installation, save this as `example_test.mbt` next to that
+`moon.pkg` and run `moon test --filter 'encode a message'` from the package
+directory. The combined encoding contains an 8-byte length and 5 payload bytes.
+
+```moonbit
+///|
+test "encode a message" {
+  let (_, encoded) = @moonbao.encode_combined(b"hello"[:])
+  assert_eq(encoded.length(), 13)
+}
+```
+
+### Build the native CLI from source
+
+On Windows, native builds require an MSVC-compatible compiler and Windows SDK.
+
+```sh
+git clone https://github.com/bbdleida/moonbao.git
+cd moonbao
+moon build --target native
+```
+
+## Run the CLI
 
 The checked-in example uses a trusted root from a fixed fixture. Run the following from the module directory. The result file contains the eight UTF-8 bytes `verifies`.
 
@@ -18,7 +62,7 @@ Use `slice --offset N --count N --input ENCODED --output SLICE` for combined inp
 
 ## Library examples
 
-Import `bbdleida/moonbao`. The [executable API examples](README.mbt.md) cover local verification, resuming a download, and reading an object by range. Run them with `moon test`.
+The [executable API examples](README.mbt.md) cover local verification, resuming a download, and reading an object by range. Run them with `moon test` from the moonbao checkout.
 
 The default in-memory slice decoder allows 16 MiB of encoded input and 8 MiB of verified output. Use `DecodeLimits::new` to adjust the limits. A range reaching authenticated EOF returns the available bytes. An empty range still authenticates the required chunk. Streaming sinks may receive chunks before a later error, so retain the final result when deciding whether to commit the whole file.
 
